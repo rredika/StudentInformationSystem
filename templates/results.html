@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Results - TechLits</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; padding: 40px; }
+        .card { background: white; max-width: 800px; margin: auto; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .back-btn { display: inline-block; margin-bottom: 20px; color: #2b6cb0; text-decoration: none; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { background: #2b6cb0; color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <a href="{{ url_for('landing') }}" class="back-btn">← Back to Dashboard</a>
+        <h2>📊 Student Performance Leaderboard</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Student Name</th>
+                    <th>Major</th>
+                    <th>Score</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in student_list %}
+                <tr>
+                    <td>#{{ loop.index }}</td>
+                    <td>{{ student.Student_Name }}</td>
+                    <td>{{ student.Major }}</td>
+                    <td>{{ student.Score }}</td>
+                    <td><strong>{{ student.Grade }}</strong></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No student results recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

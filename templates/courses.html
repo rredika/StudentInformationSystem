@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Courses - TechLits</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { display: flex; min-height: 100vh; background: #f0f4f8; }
+
+        .sidebar {
+            width: 72px; background: linear-gradient(180deg, #2b6cb0 0%, #1a365d 100%);
+            color: white; transition: width 0.3s ease; overflow: hidden;
+            display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100;
+        }
+        .sidebar.expanded { width: 245px; }
+        .sidebar-header { padding: 22px 20px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid rgba(255,255,255,0.15); white-space: nowrap; }
+        .logo-icon { font-size: 24px; min-width: 32px; text-align: center; }
+        .logo-text { font-size: 18px; font-weight: bold; opacity: 0; transition: opacity 0.2s ease; }
+        .sidebar.expanded .logo-text { opacity: 1; }
+        .nav-menu { list-style: none; padding: 15px 0; display: flex; flex-direction: column; gap: 8px; }
+        .nav-item a { display: flex; align-items: center; gap: 16px; padding: 14px 20px; color: #e2e8f0; text-decoration: none; white-space: nowrap; border-left: 4px solid transparent; }
+        .nav-item a:hover, .nav-item a.active { background: rgba(255,255,255,0.14); color: #fff; border-left-color: #63b3ed; }
+        .nav-icon { font-size: 20px; min-width: 32px; text-align: center; }
+        .nav-label { font-size: 15px; font-weight: 500; opacity: 0; transition: opacity 0.2s ease; }
+        .sidebar.expanded .nav-label { opacity: 1; }
+
+        .main-content { margin-left: 72px; flex: 1; padding: 35px; transition: margin-left 0.3s ease; max-width: 1100px; }
+        .sidebar.expanded ~ .main-content { margin-left: 245px; }
+
+        .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        h2, h3 { color: #2d3748; margin-bottom: 14px; }
+        .select-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        select, input { padding: 9px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 14px; }
+        .btn { background: #3182ce; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn:hover { background: #2b6cb0; }
+        .btn-green { background: #38a169; }
+        .btn-green:hover { background: #2f855a; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th { background: #2b6cb0; color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #e2e8f0; }
+        .course-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) auto; gap: 10px; align-items: end; }
+    </style>
+</head>
+<body>
+    <nav class="sidebar" id="leftSidebar">
+        <div class="sidebar-header">
+            <span class="logo-icon">🎓</span>
+            <span class="logo-text">TechLits Portal</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="{{ url_for('landing') }}"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></a></li>
+            <li class="nav-item"><a href="{{ url_for('courses') }}" class="active"><span class="nav-icon">📚</span><span class="nav-label">Courses</span></a></li>
+            <li class="nav-item"><a href="{{ url_for('results') }}"><span class="nav-icon">📊</span><span class="nav-label">Student Results (CRUD)</span></a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <div class="card">
+            <h2>📚 Select a Course to Inspect Student Results</h2>
+            <form method="GET" action="{{ url_for('courses') }}" class="select-bar">
+                <select name="course_id" required>
+                    <option value="">-- Choose a Course --</option>
+                    {% for c in course_list %}
+                        <option value="{{ c.Id }}" {% if selected_course and selected_course.Id == c.Id %}selected{% endif %}>
+                            {{ c.Course_Code }} — {{ c.Course_Name }} ({{ c.Instructor }})
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn">Load Course Results</button>
+                {% if selected_course %}
+                    <a href="{{ url_for('courses') }}" class="btn" style="background:#718096;">Clear Selection</a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if selected_course %}
+        <div class="card">
+            <h3>Results for {{ selected_course.Course_Code }}: {{ selected_course.Course_Name }}</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Major</th>
+                        <th>Score</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in course_results %}
+                    <tr>
+                        <td>{{ row.Student_Id }}</td>
+                        <td>{{ row.Student_Name }}</td>
+                        <td>{{ row.Major }}</td>
+                        <td>{{ row.Score }}</td>
+                        <td><strong>{{ row.Grade }}</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5">No results recorded for this course yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <h3>➕ Add New Course</h3>
+            <form method="POST" action="{{ url_for('courses') }}" class="course-form">
+                <input type="text" name="Course_Code" placeholder="Code (e.g. AI501)" required>
+                <input type="text" name="Course_Name" placeholder="Course Name" required>
+                <input type="number" name="Credits" placeholder="Credits" min="1" max="6" value="3" required>
+                <input type="text" name="Instructor" placeholder="Instructor Name" required>
+                <button type="submit" class="btn btn-green">Add Course</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        const sidebar = document.getElementById('leftSidebar');
+        sidebar.addEventListener('mouseenter', () => sidebar.classList.add('expanded'));
+        sidebar.addEventListener('mouseleave', () => sidebar.classList.remove('expanded'));
+    </script>
+</body>
+</html>

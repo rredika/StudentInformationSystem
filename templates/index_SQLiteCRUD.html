@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Results CRUD - TechLits</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { display: flex; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+
+        .sidebar {
+            width: 72px; background: linear-gradient(180deg, #2b6cb0 0%, #1a365d 100%);
+            color: white; transition: width 0.3s ease; overflow: hidden;
+            display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100;
+        }
+        .sidebar.expanded { width: 245px; }
+        .sidebar-header { padding: 22px 20px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid rgba(255,255,255,0.15); white-space: nowrap; }
+        .logo-icon { font-size: 24px; min-width: 32px; text-align: center; }
+        .logo-text { font-size: 18px; font-weight: bold; opacity: 0; transition: opacity 0.2s ease; }
+        .sidebar.expanded .logo-text { opacity: 1; }
+        .nav-menu { list-style: none; padding: 15px 0; display: flex; flex-direction: column; gap: 8px; }
+        .nav-item a { display: flex; align-items: center; gap: 16px; padding: 14px 20px; color: #e2e8f0; text-decoration: none; white-space: nowrap; border-left: 4px solid transparent; }
+        .nav-item a:hover, .nav-item a.active { background: rgba(255,255,255,0.14); color: #fff; border-left-color: #63b3ed; }
+        .nav-icon { font-size: 20px; min-width: 32px; text-align: center; }
+        .nav-label { font-size: 15px; font-weight: 500; opacity: 0; transition: opacity 0.2s ease; }
+        .sidebar.expanded .nav-label { opacity: 1; }
+
+        .main-content { margin-left: 72px; flex: 1; padding: 30px; transition: margin-left 0.3s ease; display: flex; justify-content: center; }
+        .sidebar.expanded ~ .main-content { margin-left: 245px; }
+
+        .container { width: 100%; max-width: 1050px; display: flex; flex-direction: column; gap: 22px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); padding: 24px; }
+        h2, h3 { color: #2d3748; margin-bottom: 14px; }
+
+        .result-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) auto; gap: 12px; align-items: end; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 12px; font-weight: bold; color: #4a5568; margin-bottom: 4px; }
+        input, select { padding: 9px; border-radius: 6px; border: 1px solid #cbd5e0; font-size: 14px; }
+
+        .new-student-box { margin-top: 14px; padding-top: 14px; border-top: 1px dashed #cbd5e0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        .hint { grid-column: 1 / -1; font-size: 12px; color: #718096; }
+
+        .btn-save { background: #38a169; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .btn-cancel { background: #a0aec0; color: white; padding: 10px 14px; border-radius: 6px; text-decoration: none; font-weight: bold; }
+
+        table { width: 100%; border-collapse: collapse; border-radius: 8px; overflow: hidden; margin-top: 10px; }
+        thead tr { background: #2b6cb0; color: white; text-align: left; }
+        th, td { padding: 12px 14px; }
+        .row-gray { background: #e2e8f0; }
+        .row-accent { background: #ebf8ff; }
+        tbody tr:hover { background: #feebc8; }
+
+        .btn-edit { background: #3182ce; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: bold; }
+        .btn-delete { background: #e53e3e; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .actions-cell { display: flex; gap: 8px; align-items: center; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-weight: bold; color: white; }
+        .badge-a { background: #38a169; }
+        .badge-b { background: #3182ce; }
+        .badge-c { background: #dd6b20; }
+    </style>
+</head>
+<body>
+    <nav class="sidebar" id="leftSidebar">
+        <div class="sidebar-header">
+            <span class="logo-icon">🎓</span>
+            <span class="logo-text">TechLits Portal</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="{{ url_for('landing') }}"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></a></li>
+            <li class="nav-item"><a href="{{ url_for('courses') }}"><span class="nav-icon">📚</span><span class="nav-label">Courses</span></a></li>
+            <li class="nav-item"><a href="{{ url_for('results') }}" class="active"><span class="nav-icon">📊</span><span class="nav-label">Student Results (CRUD)</span></a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="card">
+                <h3>{% if result_to_edit %}✏️ Edit Student Result{% else %}➕ Record / Update Student Result{% endif %}</h3>
+                <form action="{{ url_for('results') }}" method="POST">
+                    {% if result_to_edit %}
+                        <input type="hidden" name="action" value="update">
+                        <input type="hidden" name="result_id" value="{{ result_to_edit.Id }}">
+                    {% else %}
+                        <input type="hidden" name="action" value="insert">
+                    {% endif %}
+
+                    <div class="result-form">
+                        <div class="form-group">
+                            <label>Student</label>
+                            <select name="Student_Id_Ref" required>
+                                {% for s in students_dropdown %}
+                                    <option value="{{ s.Id }}" {% if result_to_edit and result_to_edit.Student_Id_Ref == s.Id %}selected{% endif %}>
+                                        {{ s.Student_Id }} - {{ s.Student_Name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Course</label>
+                            <select name="Course_Id_Ref" required>
+                                {% for c in courses_dropdown %}
+                                    <option value="{{ c.Id }}" {% if result_to_edit and result_to_edit.Course_Id_Ref == c.Id %}selected{% endif %}>
+                                        {{ c.Course_Code }} - {{ c.Course_Name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Score</label>
+                            <input type="number" name="Score" min="0" max="100" value="{{ result_to_edit.Score if result_to_edit else '' }}" placeholder="85" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Grade</label>
+                            <select name="Grade" required>
+                                {% for g in ['A', 'B', 'C', 'D'] %}
+                                    <option value="{{ g }}" {% if result_to_edit and result_to_edit.Grade == g %}selected{% endif %}>{{ g }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div style="display:flex; gap:6px;">
+                            <button type="submit" class="btn-save">{% if result_to_edit %}Update{% else %}Save{% endif %}</button>
+                            {% if result_to_edit %}
+                                <a href="{{ url_for('results') }}" class="btn-cancel">Cancel</a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="new-student-box">
+                        <div class="hint">Optional: Fill all three fields below to add a brand-new student into <code>student_table</code> at the same time:</div>
+                        <input type="text" name="New_Student_Id" placeholder="New Student ID (e.g. S005)">
+                        <input type="text" name="New_Student_Name" placeholder="New Student Name">
+                        <input type="text" name="New_Student_Major" placeholder="New Student Major">
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>📊 Student Results Directory (Joined View)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Result ID</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Major</th>
+                            <th>Course</th>
+                            <th>Score</th>
+                            <th>Grade</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in result_list %}
+                        <tr class="{{ loop.cycle('row-gray', 'row-accent') }}">
+                            <td><strong>{{ r.Result_Id }}</strong></td>
+                            <td>{{ r.Student_Id }}</td>
+                            <td>{{ r.Student_Name }}</td>
+                            <td>{{ r.Major }}</td>
+                            <td>{{ r.Course_Code }} — {{ r.Course_Name }}</td>
+                            <td>{{ r.Score }}</td>
+                            <td>
+                                {% if r.Grade == 'A' %}
+                                    <span class="badge badge-a">A</span>
+                                {% elif r.Grade == 'B' %}
+                                    <span class="badge badge-b">B</span>
+                                {% else %}
+                                    <span class="badge badge-c">{{ r.Grade }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="actions-cell">
+                                    <a href="{{ url_for('results', edit_id=r.Result_Id) }}" class="btn-edit">Edit</a>
+                                    <form action="{{ url_for('delete_result', result_id=r.Result_Id) }}" method="POST" onsubmit="return confirm('Delete result for {{ r.Student_Name }}?');" style="margin:0;">
+                                        <button type="submit" class="btn-delete">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="8" style="text-align:center;">No student results found. Add one using the form above!</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const sidebar = document.getElementById('leftSidebar');
+        sidebar.addEventListener('mouseenter', () => sidebar.classList.add('expanded'));
+        sidebar.addEventListener('mouseleave', () => sidebar.classList.remove('expanded'));
+    </script>
+</body>
+</html>

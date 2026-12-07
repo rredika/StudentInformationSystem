@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TechLits Academic Portal</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { display: flex; min-height: 100vh; background: #f0f4f8; }
+
+        .sidebar {
+            width: 72px; background: linear-gradient(180deg, #2b6cb0 0%, #1a365d 100%);
+            color: white; transition: width 0.3s ease; overflow: hidden;
+            display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.15);
+        }
+        .sidebar.expanded { width: 245px; }
+        .sidebar-header { padding: 22px 20px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid rgba(255,255,255,0.15); white-space: nowrap; }
+        .logo-icon { font-size: 24px; min-width: 32px; text-align: center; }
+        .logo-text { font-size: 18px; font-weight: bold; opacity: 0; transition: opacity 0.2s ease; }
+        .sidebar.expanded .logo-text { opacity: 1; }
+
+        .nav-menu { list-style: none; padding: 15px 0; display: flex; flex-direction: column; gap: 8px; }
+        .nav-item a {
+            display: flex; align-items: center; gap: 16px; padding: 14px 20px;
+            color: #e2e8f0; text-decoration: none; white-space: nowrap;
+            border-left: 4px solid transparent; transition: background 0.2s ease;
+        }
+        .nav-item a:hover, .nav-item a.active { background: rgba(255,255,255,0.14); color: #fff; border-left-color: #63b3ed; }
+        .nav-icon { font-size: 20px; min-width: 32px; text-align: center; }
+        .nav-label { font-size: 15px; font-weight: 500; opacity: 0; transition: opacity 0.2s ease; }
+        .sidebar.expanded .nav-label { opacity: 1; }
+
+        .main-content { margin-left: 72px; flex: 1; padding: 35px; transition: margin-left 0.3s ease; }
+        .sidebar.expanded ~ .main-content { margin-left: 245px; }
+
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 32px; border-radius: 12px; margin-bottom: 28px;
+            box-shadow: 0 10px 25px rgba(102,126,234,0.25);
+        }
+        .hero h1 { font-size: 26px; margin-bottom: 8px; }
+        .hero p { opacity: 0.92; font-size: 15px; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; }
+        .card { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); display: flex; flex-direction: column; justify-content: space-between; }
+        .card h3 { color: #2d3748; font-size: 18px; }
+        .stat { font-size: 32px; font-weight: bold; color: #2b6cb0; margin: 12px 0; }
+        .card p { color: #718096; font-size: 14px; margin-bottom: 18px; }
+        .btn { display: inline-block; text-align: center; background: #3182ce; color: white; text-decoration: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; font-size: 14px; }
+        .btn:hover { background: #2b6cb0; }
+    </style>
+</head>
+<body>
+    <nav class="sidebar" id="leftSidebar">
+        <div class="sidebar-header">
+            <span class="logo-icon">🎓</span>
+            <span class="logo-text">TechLits Portal</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="{{ url_for('landing') }}" class="active"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></a></li>
+            <li class="nav-item"><a href="{{ url_for('courses') }}"><span class="nav-icon">📚</span><span class="nav-label">Courses</span></a></li>
+            <li class="nav-item"><a href="{{ url_for('results') }}"><span class="nav-icon">📊</span><span class="nav-label">Student Results (CRUD)</span></a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <div class="hero">
+            <h1>TechLits Normalized Academic System</h1>
+            <p>Backed by three linked SQLite tables: <strong>student_table</strong>, <strong>courses</strong>, and <strong>student_result</strong>.</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div>
+                    <h3>👨‍🎓 Registered Students</h3>
+                    <div class="stat">{{ total_students }}</div>
+                    <p>Student profiles stored in <code>student_table</code>.</p>
+                </div>
+                <a href="{{ url_for('results') }}" class="btn">View &amp; Manage Results</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <h3>📚 Course Catalog</h3>
+                    <div class="stat">{{ total_courses }}</div>
+                    <p>Select a course to filter results or add a new course.</p>
+                </div>
+                <a href="{{ url_for('courses') }}" class="btn">Select Course</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <h3>📊 Average Score</h3>
+                    <div class="stat">{{ avg_score }}%</div>
+                    <p>Calculated from grades recorded in <code>student_result</code>.</p>
+                </div>
+                <a href="{{ url_for('results') }}" class="btn">Open CRUD Manager</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const sidebar = document.getElementById('leftSidebar');
+        sidebar.addEventListener('mouseenter', () => sidebar.classList.add('expanded'));
+        sidebar.addEventListener('mouseleave', () => sidebar.classList.remove('expanded'));
+    </script>
+</body>
+</html>

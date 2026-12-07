@@ -1,0 +1,56 @@
+PRAGMA foreign_keys = ON;
+
+DROP TABLE IF EXISTS student_result;
+DROP TABLE IF EXISTS student_table;
+DROP TABLE IF EXISTS courses;
+
+-- 1. Students table (student identity & major)
+CREATE TABLE student_table (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Student_Id TEXT NOT NULL UNIQUE,
+    Student_Name TEXT NOT NULL,
+    Major TEXT NOT NULL
+);
+
+-- 2. Courses table (course catalog)
+CREATE TABLE courses (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Course_Code TEXT NOT NULL UNIQUE,
+    Course_Name TEXT NOT NULL,
+    Credits INTEGER NOT NULL DEFAULT 3,
+    Instructor TEXT NOT NULL
+);
+
+-- 3. Student Result table (links student + course + score/grade)
+CREATE TABLE student_result (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Student_Id_Ref INTEGER NOT NULL,
+    Course_Id_Ref INTEGER NOT NULL,
+    Score INTEGER NOT NULL,
+    Grade TEXT NOT NULL,
+    FOREIGN KEY (Student_Id_Ref) REFERENCES student_table(Id) ON DELETE CASCADE,
+    FOREIGN KEY (Course_Id_Ref) REFERENCES courses(Id) ON DELETE CASCADE,
+    UNIQUE(Student_Id_Ref, Course_Id_Ref)
+);
+
+-- Sample data: Students
+INSERT INTO student_table (Student_Id, Student_Name, Major) VALUES
+('S001', 'Amina Putri', 'Computer Science'),
+('S002', 'Budi Santoso', 'Information Systems'),
+('S003', 'Clara Wijaya', 'Data Science'),
+('S004', 'Dimas Pratama', 'Software Engineering');
+
+-- Sample data: Courses
+INSERT INTO courses (Course_Code, Course_Name, Credits, Instructor) VALUES
+('CS101', 'Python & Flask Web Development', 3, 'Dr. Budi Hartono'),
+('DB202', 'Relational Databases & SQLite', 3, 'Prof. Ratna Sari'),
+('WD301', 'HTML, CSS & JavaScript', 2, 'Mr. Kevin Wijaya'),
+('SE401', 'Full-Stack CRUD Engineering', 4, 'Ms. Nadia Putri');
+
+-- Sample data: Student Results
+INSERT INTO student_result (Student_Id_Ref, Course_Id_Ref, Score, Grade) VALUES
+(1, 1, 92, 'A'),
+(1, 2, 88, 'B'),
+(2, 2, 84, 'B'),
+(3, 1, 95, 'A'),
+(4, 3, 76, 'C');
